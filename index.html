@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    /* palette */
+    --white: #EEE5E6;
+	--orange: #F88904;
+	--yellow: #F8CE00;
+	--green: #00A89F;
+	--blue: #026E92;
+    --dwhite: #E0D1BC;
+	--dorange: #D94D00;
+	--dyellow: #D39B00;
+	--dgreen: #008764;
+	--dblue: #0A346E;
+  }
+
+  @font-face {
+    font-family: 'NewGardinerOmni';
+    src: url('./NewGardinerOmni4.ttf') format('truetype');
+  }
+
+  body {
+    background: var(--dyellow);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .egyptian-box .unconfirmed,
+  .egyptian-box [class^="formatting"] {
+    display: inline-block;
+  }
+
+  .egyptian-box .unconfirmed {
+    opacity: 0.45;
+  }
+
+  .egyptian-box .formatting1 {
+    color: var(--dgreen);
+  }
+
+  .egyptian-box .formatting2 {
+    color: var(--dorange);
+  }
+
+  .egyptian-box .formatting3 {
+    color: var(--dblue);
+  }
+  
+  .egyptian-box {
+	caret-color: transparent;
+    font-family: 'NewGardinerOmni', sans-serif;
+    font-feature-settings: "liga" 1, "mark" 1, "mkmk" 1;
+    font-size: 96px;
+    color: var(--dyellow);
+    padding: 24px 40px;
+    background: var(--yellow);
+	border: 0px;
+    border-radius: 6px;
+  }
+  
+  .keyboard {
+    position: absolute;
+	bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 24px;
+    user-select: none;
+  }
+  
+  .kb-row {
+    display: flex;
+    gap: 6px;
+  }
+  
+  .row-2 { padding-left: 24px; }
+  .row-3 { padding-left: 48px; }
+  
+  .key {
+    position: relative;
+    width: 68px;
+    height: 72px;
+    background: var(--yellow);
+	border: 0px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .key-glyph {
+    font-family: 'NewGardinerOmni', sans-serif;
+    font-feature-settings: "liga" 1, "mark" 1, "mkmk" 1;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--dblue);
+  }
+  
+  .key-glyph-format {
+    position: absolute;
+	top: 10px;
+    font-family: 'NewGardinerOmni', sans-serif;
+    font-feature-settings: "liga" 1, "mark" 1, "mkmk" 1;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--dblue);
+  }
+  
+  .key-label {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--dyellow);
+  }
+  
+  .key.inactive {
+    opacity: 0.3;
+  }
+  
+  span {
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+  <div id="box" class="egyptian-box"></div>
+  <div id="keyboard" class="keyboard" aria-label="Keyboard chart">
+  <div class="kb-row row-1">
+    <button type="button" class="key" data-key="q"></button>
+    <button type="button" class="key" data-key="w"></button>
+    <button type="button" class="key" data-key="e"></button>
+    <button type="button" class="key" data-key="r"></button>
+    <button type="button" class="key" data-key="t"></button>
+    <button type="button" class="key" data-key="y"></button>
+    <button type="button" class="key" data-key="u"></button>
+    <button type="button" class="key" data-key="i"></button>
+    <button type="button" class="key" data-key="o"></button>
+    <button type="button" class="key" data-key="p"></button>
+	<button type="button" class="key" data-key="["></button>
+	<button type="button" class="key" data-key="]"></button>
+	<button type="button" class="key" data-key="\"></button>
+  </div>
+  <div class="kb-row row-2">
+    <button type="button" class="key" data-key="a"></button>
+    <button type="button" class="key" data-key="s"></button>
+    <button type="button" class="key" data-key="d"></button>
+    <button type="button" class="key" data-key="f"></button>
+    <button type="button" class="key" data-key="g"></button>
+    <button type="button" class="key" data-key="h"></button>
+    <button type="button" class="key" data-key="j"></button>
+    <button type="button" class="key" data-key="k"></button>
+    <button type="button" class="key" data-key="l"></button>
+	<button type="button" class="key" data-key=";"></button>
+	<button type="button" class="key" data-key="'"></button>
+  </div>
+  <div class="kb-row row-3">
+    <button type="button" class="key" data-key="z"></button>
+    <button type="button" class="key" data-key="x"></button>
+    <button type="button" class="key" data-key="c"></button>
+    <button type="button" class="key" data-key="v"></button>
+    <button type="button" class="key" data-key="b"></button>
+    <button type="button" class="key" data-key="n"></button>
+    <button type="button" class="key" data-key="m"></button>
+    <button type="button" class="key" data-key=","></button>
+    <button type="button" class="key" data-key="."></button>
+	<button type="button" class="key" data-key="/"></button>
+  </div>
+</div>
+  <script>
+  var parity = 0;
+  var currentKey = '';
+  var lastKey = '';
+  var cartouche = false;
+  
+  const FORMAT_CONTROLS = ['/', '.', ',', 'm'];
+  const FORMAT_CHARACTERS = ['\u{13430}', '\u{13431}', '\u{13434}', '\u{13436}', '\u{1343B}'];
+  
+  const CODE_TO_KEY = {
+    KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyT: 't',
+    KeyY: 'y', KeyU: 'u', KeyI: 'i', KeyO: 'o', KeyP: 'p',
+    BracketLeft: '[', BracketRight: ']', Backslash: '\\',
+    KeyA: 'a', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyG: 'g',
+    KeyH: 'h', KeyJ: 'j', KeyK: 'k', KeyL: 'l',
+    Semicolon: ';', Quote: '\'',
+    KeyZ: 'z', KeyX: 'x', KeyC: 'c', KeyV: 'v', KeyB: 'b',
+    KeyN: 'n', KeyM: 'm', Comma: ',', Period: '.', Slash: '/',
+	CapsLock: 'CapsLock',
+  };
+  
+  const ONE_KEY_CODES = {
+    s: '𓅓',
+	j: '𓂋',
+	k: '𓄡',
+	a: '𓆑',
+	v: '𓇋',
+	b: '𓈖',
+	r: '𓊃',
+	u: '𓊪',
+	t: '𓋴',
+	i: '𓎡',
+	w: '𓎼',
+	c: '𓏏',
+	p: '𓐍',
+	n: '𓏤',
+	x: '𓏠',
+	f: '𓀀',
+	e: '𓌳',
+	y: '𓌨',
+	d: '𓃹',
+	o: '𓊹',
+	h: '𓁐',
+	l: '𓆄',
+	';': '𓆛',
+	'[': '𓊛',
+	'/': '\u{13430}',
+	'.': '\u{13431}',
+	',': '\u{13434}',
+	m: '\u{1343B}'
+  }
+  
+  const TWO_KEY_CODES = {
+	sf: '𓄿',
+    sj: '𓅱',
+	jf: '𓂝',
+	jh: '𓃀',
+	jg: '𓂧',
+	af: '𓆓',
+	vv: '𓇌',
+	bv: '𓈙',
+	bf: '𓈎',
+	rj: '𓉔',
+	if: '𓍿',
+	ij: '𓎛',
+	nv: '𓏭',
+	nj: '𓏲',
+	rf: '𓉐',
+	jj: '𓂻',
+	aa: '𓆤',
+	jr: '𓁹',
+	'a;': '𓆎',
+	rv: '𓊖',
+	fg: '𓀭',
+	wj: '𓎿',
+	ff: '𓀁',
+	jt: '𓁶',
+	xF: '𓏜',
+	pj: '𓐪',
+	jF: '𓂡',
+	bV: '𓈝',
+	vj: '𓇓',
+	bt: '𓈍',
+	jy: '𓁷',
+	br: '𓇯',
+	yj: '𓌰',
+	ii: '𓎟',
+	yh: '𓌢',
+	wf: '𓏌',
+	wg: '𓏇',
+	sk: '𓅨',
+	sh: '𓅧',
+	rr: '𓉻',
+	ej: '𓍔',
+	rs: '𓉴',
+	pf: '𓐟',
+	be: '𓇼',
+	wF: '𓏎',
+	eu: '𓌻',
+	eh: '𓍋',
+	xf: '𓏛',
+	kj: '𓄟',
+	jk: '𓂸',
+	js: '𓂭',
+	kd: '𓄚',
+	vf: '𓆱',
+	iJ: '𓎝',
+	uj: '𓊨',
+	ih: '𓍲',
+	ju: '𓁸',
+	kk: '𓄞',
+	fv: '𓀜',
+	jC: '𓂞',
+	bg: '𓈋',
+	pg: '𓐎',
+	vt: '𓇥',
+	kg: '𓄔',
+	eg: '𓍘',
+	jd: '𓂓',
+	er: '𓍁',
+	ig: '𓍱',
+	yf: '𓌕',
+	sg: '𓅭',
+	yg: '𓌉',
+	bu: '𓇳',
+	vh: '𓆼',
+	bm: '𓈟',
+	ph: '𓐩',
+	df: '𓃭',
+	bj: '𓈒',
+	bb: '𓈗',
+	sG: '𓅮',
+	jv: '𓄤',
+	ef: '𓍒',
+	tx: '𓋳',
+	vr: '𓇉',
+	dj: '𓃛',
+	hh: '𓁑',
+	vg: '𓆰',
+	si: '𓅪',
+	kh: '𓄫',
+	ag: '𓆚',
+	vu: '𓇩',
+	jw: '𓄓',
+	ku: '𓄹',
+	id: '𓎔',
+	kr: '𓄛',
+	';j': '𓆞',
+	cc	: '𓏙',
+	ik: '𓍯',
+	bs: '𓈐',
+	yr: '𓌒',
+	fb: '𓀾',
+	ey: '𓍃',
+	il: '𓎂',
+	jD: '𓂤',
+	fc: '𓀧',
+	sd: '𓅘',
+	ir: '𓎗',
+	rx: '𓉸',
+	sc: '𓅡',
+	kf: '𓄖',
+	tf: '𓋾',
+	of: '𓊽',
+	fd: '𓀏',
+	nn: '𓏦',
+	nN: '𓏪',
+	nh: '𓏧',
+	nH: '𓏬',
+	nb: '𓏨',
+	nB: '𓏩',
+	ng: '𓏥',
+	nG: '𓏫',
+	oo: '𔃼',
+	sr: '𓅛',
+	jc: '𓄣',
+	rd: '𓉗',
+	tg: '𓌃',
+	et: '𓍛',
+	oj: '𓊵',
+	ss: '𓅐',
+	bn: '𓈞',
+	xz: '𓏞',
+	ks: '𓄊',
+	eU: '𓌸',
+	tj: '𓋹',
+	bd: '𓈇',
+	vV: '𓇏',
+	vk: '𓇒',
+	vK: '𓇑',
+  }
+  
+  const box = document.getElementById('box');
+  var text = "";
+  
+  function buildKeyboard() {
+    const keys = document.querySelectorAll('#keyboard .key');
+    keys.forEach((btn) => {
+      const k = btn.dataset.key;
+	  if (FORMAT_CONTROLS.includes(k)) {
+	    btn.innerHTML = `
+          <span class="key-label">${k}</span>
+          <span class="key-glyph-format"></span>
+        `;
+	    if (k === '/') {btn.querySelector('.key-glyph-format').textContent = ':'; return;}
+	    if (k === '.') {btn.querySelector('.key-glyph-format').textContent = '*'; return;}
+	    if (k === ',') {btn.querySelector('.key-glyph-format').textContent = '◳'; return;}
+		if (k === 'm') {btn.querySelector('.key-glyph-format').textContent = '◱'; return;}
+	  } else {
+      btn.innerHTML = `
+        <span class="key-label">${k}</span>
+        <span class="key-glyph"></span>
+      `;
+	  }
+    });
+	renderKeyboard();
+  }
+  
+  buildKeyboard();
+  
+  function renderKeyboard(shift = false) {
+    const keys = document.querySelectorAll('#keyboard .key');
+  
+    keys.forEach((btn) => {
+      const k = btn.dataset.key;
+	  if (FORMAT_CONTROLS.includes(k)) {
+	    btn.classList.remove('inactive');
+	    if (FORMAT_CHARACTERS.includes(text.slice(-2)) || text.length === 0) {
+		  btn.classList.add('inactive');
+		}
+	    return;
+	  }
+	  
+      const glyph = btn.querySelector('.key-glyph');
+	  
+      btn.classList.remove('inactive');
+  
+      if (parity === 0) {
+        const nextGlyph = ONE_KEY_CODES[k] || '';
+        glyph.textContent = nextGlyph;
+        if (!nextGlyph) {
+          btn.classList.add('inactive');
+        }
+      } else {
+	    const combo = lastKey + (shift ? k.toUpperCase() : k);
+        if (combo in TWO_KEY_CODES) {
+          glyph.textContent = TWO_KEY_CODES[combo];
+        } else if (k in ONE_KEY_CODES) {
+          glyph.textContent = ONE_KEY_CODES[k];
+          btn.classList.add('inactive');
+        } else {
+          glyph.textContent = '';
+          btn.classList.add('inactive');
+        }
+      }
+    });
+  }
+  
+  function render() {
+	box.innerHTML = '';
+	
+	if (text.length === 0) {
+	  return;
+	}
+	
+	var textDivisions = {
+	  'normal': text,
+	  'formatting1': '',
+	  'formatting2': '',
+	  'formatting3': '',
+	  'unconfirmed': '',
+	}
+	
+	if (parity === 1) {
+	  textDivisions['unconfirmed'] = textDivisions['normal'].slice(-2);
+	  textDivisions['normal'] = textDivisions['normal'].slice(0, -2)
+	} 
+	if (textDivisions['normal'].slice(-2) === '\u{13430}') { // if there is a : joiner at the end,
+	  var goBack = 4;
+	  while(textDivisions['normal'].slice(0, -goBack).slice(-2)  === '\u{13431}') { // if we find + joiners before the : joiner {
+		goBack += 4; // we color green further back
+	  }
+	  textDivisions['formatting1'] = textDivisions['normal'].slice(-goBack);
+	  textDivisions['normal'] = textDivisions['normal'].slice(0, -goBack) // change both the joiner and the character before.
+	}
+	if (textDivisions['normal'].slice(-2) === '\u{13431}') { // if there is a * joiner at the end,
+	  textDivisions['formatting2'] = textDivisions['normal'].slice(-4);
+	  textDivisions['normal'] = textDivisions['normal'].slice(0, -4)
+	}
+	if (textDivisions['normal'].slice(-2) === '\u{13434}' || textDivisions['normal'].slice(-2) === '\u{1343B}') { // if there is a + joiner at the end,
+	  textDivisions['formatting3'] = textDivisions['normal'].slice(-4);
+	  textDivisions['normal'] = textDivisions['normal'].slice(0, -4)
+	}
+	
+	Object.entries(textDivisions).forEach(([key, value]) => {
+	  if (value != '') {
+	    if (key === 'normal') { // we have to break the normal part of the egyptian text into many pieces, because the font used cannot handle it all at once
+		  var broken = []; // TO-DO: Make this part DRYer.
+		  var currentValue = '';
+		  var i = 0;
+		  while (i < value.length) {
+		    currentValue += value.slice(i, i+2); i += 2;
+			if (FORMAT_CHARACTERS.includes(value.slice(i-2, i)) && !FORMAT_CHARACTERS.includes(value.slice(i+2, i+4))) {
+			  currentValue += value.slice(i, i+2); i += 2;
+			  broken.push(currentValue);
+			  currentValue = '';
+			}
+			if (value.slice(i-2, i) === '𓍺' || value.slice(i-2, i) === '𓍹') {
+			  broken.push(currentValue);
+			  currentValue = '';
+			}
+		  }
+		  broken.push(currentValue);
+		  var c = false;
+		  broken.forEach((piece) => {
+		    const span = document.createElement('span');
+	        span.textContent = piece;
+			if (c) {
+			  if (piece.slice(-2) === '𓍺') {
+			    span.textContent = '\u{1343C}' + span.textContent.slice(0, -2) + '\u{1343D}𓍺';
+		      } else {
+			    span.textContent = '\u{1343C}' + span.textContent + '\u{1343D}';
+			  }
+			}
+			if (piece.slice(-2) === '𓍹') {
+			  c = true;
+			} else if (piece.slice(-2) === '𓍺') {
+			  c = false;
+			}
+	        box.appendChild(span);
+		  });
+		} else {
+	      const span = document.createElement('span');
+	      span.className = key;
+	      span.textContent = value;
+	      box.appendChild(span);
+		}
+	  }
+	});
+  }
+  
+  render();
+  
+  function glyph() {
+
+    if (parity === 0 && currentKey in ONE_KEY_CODES) {
+	  return ONE_KEY_CODES[currentKey];
+	}
+	if (parity === 1 && lastKey + currentKey in TWO_KEY_CODES) {
+	  return TWO_KEY_CODES[lastKey + currentKey];
+	}
+	return '';
+  }
+  
+  document.addEventListener('keydown', (e) => {
+    if (!e.ctrlKey || e.altKey) {
+	  e.preventDefault();
+
+	  if (e.key === 'Backspace') {
+	    if (text.slice(-2) === '𓍺' || text.slice(-2) === '𓍹') {
+		  cartouche = !cartouche;
+		}
+	    if (text.length > 0) {
+		  text = text.slice(0, -2);
+		}
+	    parity = 0;
+	  } else if (e.key === 'Shift') {
+	    renderKeyboard(true);
+	    return;
+	  }
+	
+	  currentKey = (e.shiftKey ? CODE_TO_KEY[e.code].toUpperCase() : CODE_TO_KEY[e.code]);
+	  
+	  if ((currentKey === ' ' || FORMAT_CONTROLS.includes(currentKey) || !(lastKey + currentKey in TWO_KEY_CODES)) && parity === 1) {
+	    parity = 0;
+	  }
+	  	  
+	  if (parity === 1 && lastKey + currentKey in TWO_KEY_CODES && lastKey in ONE_KEY_CODES) {
+	    text = text.slice(0, -2);
+	  } 
+	  
+	  if (currentKey === 'CapsLock') {
+	    if (cartouche) {
+	      text += '𓍺';
+	    } else {
+	      text += '𓍹';
+	    }
+	    cartouche = !cartouche;
+	  }
+	  
+      const newGlyph = glyph();
+	  if (!(FORMAT_CHARACTERS.includes(newGlyph) && (text.length === 0 || FORMAT_CHARACTERS.includes(text.slice(0, -2))))) {
+	    text += newGlyph;
+	  }
+	  if (!FORMAT_CONTROLS.includes(currentKey) && newGlyph != '' && currentKey != 'CapsLock') parity = 1 - parity;
+	  
+	  lastKey = currentKey;
+	  render();
+	  renderKeyboard();
+	}
+  });
+  
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'Shift') {
+	  renderKeyboard();
+	}
+  });
+  </script>
+</body>
+</html>
