@@ -1,10 +1,10 @@
 This is a website that is intended to eventually become a high-quality resource for linguists and laypeople alike in learning the Egyptian language.
 
-## CURRENT STATE:
+## CURRENT STATE
 
 As of now, the website is a very simple and incomplete typewriter of Egyptian Hieroglyphs that does not follow any standards.
 
-## TO ADD:
+## TO ADD
 
 - More hieroglyphs.
 - Ability to change writing direction.
